@@ -1,182 +1,227 @@
-import base64
-import hashlib
-import html
-import json
-import re
-import urllib.request
+import base64, hashlib, html, json, re, urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlparse
-
+from urllib.parse import quote, unquote, urlsplit, parse_qsl
 import yaml
 
-ROOT = Path(__file__).parent
-OUT = ROOT / "public"
+ROOT=Path(__file__).parent
+OUT=ROOT/"public"
 OUT.mkdir(exist_ok=True)
-SUPPORTED = {"vmess", "vless", "ss", "trojan"}
-TIMEOUT = 18
-UA = "Mozilla/5.0 (compatible; MyProxySubscription/1.0)"
-
+SCHEMES={"vmess","vless","ss","trojan"}
+NETWORKS={"tcp","ws","grpc","httpupgrade"}
+UA="Mozilla/5.0 (compatible; MyProxySubscription/2.0)"
 
 def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
-        return response.read().decode("utf-8", "replace")
+    req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"text/html,text/plain,application/yaml,*/*"})
+    with urllib.request.urlopen(req,timeout=22) as r:
+        return r.read().decode("utf-8","replace")
 
-
-def decode_source(src):
-    text = html.unescape(fetch(src["url"])).strip()
-    if src.get("format") == "base64":
-        compact = re.sub(r"\s+", "", text)
+def decode_b64(s):
+    compact=re.sub(r"\s+","",s)+"="*(-len(re.sub(r"\s+","",s))%4)
+    for fn in (base64.b64decode,base64.urlsafe_b64decode):
         try:
-            text = base64.b64decode(compact + "=" * (-len(compact) % 4)).decode("utf-8", "replace")
-        except Exception:
-            pass
-    return text
-
+            x=fn(compact).decode("utf-8")
+            if any(k+"://" in x.lower() for k in SCHEMES) or "proxies:" in x: return x
+        except Exception: pass
+    return s
 
 def parse_vmess(uri):
-    raw = uri[8:]
-    raw += "=" * (-len(raw) % 4)
-    obj = json.loads(base64.urlsafe_b64decode(raw).decode("utf-8"))
-    server, port = str(obj["add"]), int(obj["port"])
-    return {
-        "type": "vmess", "name": obj.get("ps") or server, "server": server, "port": port,
-        "uuid": obj["id"], "alterId": int(obj.get("aid", 0)), "cipher": obj.get("scy", "auto"),
-        "network": obj.get("net", "tcp"), "tls": str(obj.get("tls", "")).lower() == "tls",
-        "sni": obj.get("sni") or obj.get("host", ""), "host": obj.get("host", ""),
-        "path": obj.get("path", ""), "fingerprint": obj.get("fp", "")
-    }
-
+    raw=uri[8:]; raw+="="*(-len(raw)%4)
+    o=json.loads(base64.urlsafe_b64decode(raw).decode("utf-8-sig"))
+    server=str(o.get("add") or o.get("address") or "").strip()
+    port=int(o.get("port") or 0); uid=str(o.get("id") or "")
+    net=str(o.get("net") or "tcp").lower()
+    if not server or not port or not uid: raise ValueError("VMess missing address/port/id")
+    if net not in NETWORKS: raise ValueError("unsupported VMess transport "+net)
+    return {"type":"vmess","name":str(o.get("ps") or server),"server":server.lower(),"port":port,
+      "uuid":uid,"alterId":int(o.get("aid") or 0),"cipher":str(o.get("scy") or "auto"),
+      "network":net,"tls":str(o.get("tls") or o.get("security") or "").lower()=="tls",
+      "sni":str(o.get("sni") or o.get("servername") or ""),"host":str(o.get("host") or ""),
+      "path":str(o.get("path") or ""),"fingerprint":str(o.get("fp") or ""),"vmess":o}
 
 def parse_uri(uri):
-    uri = uri.strip()
-    scheme = uri.split(":", 1)[0].lower()
-    if scheme not in SUPPORTED:
-        return None
-    if scheme == "vmess":
-        return parse_vmess(uri)
-    p = urlparse(uri)
-    if not p.hostname or not p.port:
-        return None
-    q = parse_qs(p.query)
-    node = {"type": scheme, "name": unquote(p.fragment) or p.hostname,
-            "server": p.hostname.lower(), "port": int(p.port),
-            "network": q.get("type", ["tcp"])[0], "tls": q.get("security", [""])[0] in ("tls", "reality"),
-            "sni": q.get("sni", q.get("peer", [""]))[0],
-            "host": q.get("host", [""])[0], "path": q.get("path", [""])[0],
-            "flow": q.get("flow", [""])[0], "fingerprint": q.get("fp", [""])[0]}
-    if scheme == "vless":
-        node["uuid"] = unquote(p.username or "")
-        node["encryption"] = q.get("encryption", ["none"])[0]
-        if q.get("security", [""])[0] == "reality":
-            node["reality-opts"] = {"public-key": q.get("pbk", [""])[0], "short-id": q.get("sid", [""])[0]}
-    elif scheme == "trojan":
-        node["password"] = unquote(p.username or "")
-    elif scheme == "ss":
-        token = p.netloc.rsplit("@", 1)[0]
-        if ":" not in token:
-            token = base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)).decode()
-        method, password = token.split(":", 1)
-        node["cipher"], node["password"] = method, unquote(password)
-    return node
+    uri=uri.strip().strip("'"+'"'+"<>),;]")
+    scheme=uri.split(":",1)[0].lower()
+    if scheme not in SCHEMES: return None
+    if scheme=="vmess": return parse_vmess(uri)
+    p=urlsplit(uri)
+    if not p.hostname or not p.port: raise ValueError("missing host or port")
+    pairs=parse_qsl(p.query,keep_blank_values=True); q={}
+    for k,v in pairs: q[k]=v
+    net=(q.get("type") or "tcp").lower()
+    if net not in NETWORKS: raise ValueError("unsupported "+scheme+" transport "+net)
+    sec=(q.get("security") or "").lower()
+    n={"type":scheme,"name":unquote(p.fragment) or p.hostname,"server":p.hostname.lower(),"port":int(p.port),
+       "network":net,"security":sec,"tls":sec in ("tls","reality"),"sni":q.get("sni") or q.get("peer") or "",
+       "host":q.get("host") or "","path":q.get("path") or "","flow":q.get("flow") or "",
+       "fingerprint":q.get("fp") or "","params":q}
+    if scheme=="vless":
+        n["uuid"]=unquote(p.username or ""); n["encryption"]=q.get("encryption","none")
+        if not n["uuid"]: raise ValueError("VLESS missing UUID")
+        if sec=="reality":
+            if not q.get("pbk"): raise ValueError("Reality missing public key")
+            n["reality-opts"]={"public-key":q["pbk"],"short-id":q.get("sid","")}
+    elif scheme=="trojan":
+        n["password"]=unquote(p.username or "")
+        if not n["password"]: raise ValueError("Trojan missing password")
+    else:
+        auth=p.netloc.rsplit("@",1)[0]
+        if ":" in auth: method,pwd=auth.split(":",1)
+        else:
+            decoded=base64.urlsafe_b64decode(auth+"="*(-len(auth)%4)).decode()
+            method,pwd=decoded.split(":",1)
+        n["cipher"]=unquote(method); n["password"]=unquote(pwd)
+        n["plugin"]=q.get("plugin","")
+        if not n["cipher"] or not n["password"]: raise ValueError("SS missing cipher/password")
+    return n
 
+def parse_clash(text):
+    d=yaml.safe_load(text)
+    if not isinstance(d,dict) or not isinstance(d.get("proxies"),list): return []
+    out=[]
+    for p in d["proxies"]:
+        if not isinstance(p,dict): continue
+        t=str(p.get("type","")).lower(); net=str(p.get("network") or "tcp").lower()
+        if t not in SCHEMES or net not in NETWORKS: continue
+        n={"type":t,"name":str(p.get("name") or p.get("server")),"server":str(p.get("server") or "").lower(),
+           "port":int(p.get("port") or 0),"network":net,"tls":bool(p.get("tls") or p.get("servername") or p.get("reality-opts")),
+           "sni":str(p.get("servername") or ""),"host":"","path":"","flow": "",
+           "fingerprint":str(p.get("client-fingerprint") or "")}
+        if not n["server"] or not n["port"]: continue
+        if t in ("vmess","vless"): n["uuid"]=str(p.get("uuid") or "")
+        if t=="vmess":
+            n.update({"alterId":int(p.get("alterId") or 0),"cipher":str(p.get("cipher") or "auto")})
+        elif t=="vless":
+            n["flow"]=str(p.get("flow") or ""); n["encryption"]="none"
+            ro=p.get("reality-opts") or {}
+            n["security"]="reality" if ro else ("tls" if n["tls"] else "none")
+            n["params"]={"security":n["security"],"type":net,"sni":n["sni"]}
+            if ro:
+                n["reality-opts"]={"public-key":ro.get("public-key",""),"short-id":ro.get("short-id","")}
+                n["params"].update({"pbk":ro.get("public-key",""),"sid":ro.get("short-id","")})
+            if n["fingerprint"]: n["params"]["fp"]=n["fingerprint"]
+        elif t=="trojan": n["password"]=str(p.get("password") or "")
+        else:
+            n["cipher"]=str(p.get("cipher") or ""); n["password"]=str(p.get("password") or "")
+            if p.get("plugin"): n["plugin"]=str(p["plugin"])
+            if p.get("plugin-opts"): n["plugin-opts"]=p["plugin-opts"]
+        if net=="ws":
+            w=p.get("ws-opts") or {}; n["path"]=str(w.get("path") or "/")
+            n["host"]=str((w.get("headers") or {}).get("Host") or "")
+        if net=="grpc": n["serviceName"]=str((p.get("grpc-opts") or {}).get("grpc-service-name") or "")
+        out.append(n)
+    return out
+
+def get_source_nodes(src):
+    body=html.unescape(fetch(src["url"])).strip()
+    fmt=src.get("format","auto").lower()
+    if fmt in ("base64","auto"): body=decode_b64(body)
+    if "proxies:" in body and (fmt=="clash" or body.lstrip().startswith(("{","---"))):
+        return parse_clash(body)
+    found=[]
+    for token in re.findall(r"(?i)(?:vmess|vless|ss|trojan)://[^\s<>""']+",body):
+        try:
+            n=parse_uri(token)
+            if n: found.append(n)
+        except Exception: pass
+    return found
 
 def fingerprint(n):
-    keys = ("type", "server", "port", "uuid", "password", "cipher", "alterId",
-            "encryption", "network", "tls", "sni", "host", "path", "flow",
-            "fingerprint", "reality-opts")
-    canonical = json.dumps({k: n.get(k) for k in keys}, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(canonical.encode()).hexdigest()
-
-
-def main():
-    config = json.loads((ROOT / "config/sources.json").read_text())
-    nodes, errors, source_stats = {}, [], []
-    for src in config["sources"]:
-        if not src.get("enabled") or not src.get("url"):
-            continue
-        try:
-            raw = decode_source(src)
-            found = 0
-            for line in raw.splitlines():
-                line = line.strip()
-                if not line or line.startswith("#"):
-                    continue
-                # URI lists may contain comments or subscription metadata.
-                for token in re.findall(r"(?:vmess|vless|ss|trojan)://[^\s]+", line):
-                    try:
-                        n = parse_uri(token.rstrip(",;"))
-                        if n:
-                            nodes.setdefault(fingerprint(n), n)
-                            found += 1
-                    except Exception:
-                        continue
-            source_stats.append({"source": src["name"], "nodes_parsed": found, "status": "ok"})
-        except Exception as exc:
-            errors.append({"source": src["name"], "error": str(exc)[:240]})
-            source_stats.append({"source": src["name"], "nodes_parsed": 0, "status": "error"})
-    all_nodes = list(nodes.values())
-    if not all_nodes:
-        raise SystemExit("No nodes parsed; refusing to publish empty subscriptions.")
-    # v2rayN share-link format; Clash YAML is a Mihomo-compatible proxy list.
-    v2ray_text = "\n".join(
-        ("vmess://" + base64.urlsafe_b64encode(json.dumps({
-            "v": "2", "ps": n["name"], "add": n["server"], "port": str(n["port"]),
-            "id": n["uuid"], "aid": str(n.get("alterId", 0)), "scy": n.get("cipher", "auto"),
-            "net": n.get("network", "tcp"), "tls": "tls" if n.get("tls") else "",
-            "sni": n.get("sni", ""), "host": n.get("host", ""), "path": n.get("path", "")
-        }, separators=(",", ":")).encode()).decode().rstrip("=")) if n["type"] == "vmess"
-        else make_uri(n)
-        for n in all_nodes
-    ) + "\n"
-    proxies = [to_clash(n) for n in all_nodes]
-    clash = {"mixed-port": 7890, "allow-lan": False, "mode": "rule", "log-level": "info",
-             "proxies": proxies, "proxy-groups": [{"name": "AUTO", "type": "select",
-             "proxies": [p["name"] for p in proxies]}], "rules": ["MATCH,AUTO"]}
-    (OUT / "v2ray.txt").write_text(base64.b64encode(v2ray_text.encode()).decode() + "\n")
-    (OUT / "clash.yaml").write_text(yaml.safe_dump(clash, allow_unicode=True, sort_keys=False))
-    report = {"unique_nodes": len(all_nodes), "sources": source_stats, "errors": errors,
-              "generated_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()}
-    (OUT / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
-    (OUT / "index.html").write_text("""<!doctype html><meta charset=utf-8><title>My Proxy Subscription</title><h1>My Proxy Subscription</h1><p><a href=v2ray.txt>v2rayN subscription</a></p><p><a href=clash.yaml>Clash/Mihomo config</a></p><p><a href=report.json>Update report</a></p>""")
-
+    if n["type"]=="vmess":
+        o=dict(n.get("vmess") or {}); o.pop("ps",None); material={"type":"vmess","config":o}
+    else: material={k:v for k,v in n.items() if k not in ("name","vmess")}
+    raw=json.dumps(material,sort_keys=True,ensure_ascii=False,separators=(",",":"))
+    return hashlib.sha256(raw.encode()).hexdigest()
 
 def make_uri(n):
-    from urllib.parse import quote
-    if n["type"] == "trojan":
-        return "trojan://" + quote(n["password"], safe="") + "@" + n["server"] + ":" + str(n["port"]) + "#"+quote(n["name"])
-    if n["type"] == "ss":
-        token = base64.urlsafe_b64encode((n["cipher"]+":"+n["password"]).encode()).decode().rstrip("=")
-        return "ss://" + token + "@" + n["server"] + ":" + str(n["port"]) + "#"+quote(n["name"])
-    params = []
-    for k, v in (("type", n.get("network")), ("security", "tls" if n.get("tls") else "none"),
-                 ("sni", n.get("sni")), ("host", n.get("host")), ("path", n.get("path")),
-                 ("flow", n.get("flow")), ("fp", n.get("fingerprint"))):
-        if v:
-            params.append(k+"="+quote(str(v), safe=""))
-    return "vless://" + quote(n.get("uuid", ""), safe="") + "@" + n["server"] + ":" + str(n["port"]) + ("?"+"&".join(params) if params else "") + "#"+quote(n["name"])
-
+    if n["type"]=="vmess":
+        o=dict(n.get("vmess") or {}); o["ps"]=n["name"]
+        b=base64.urlsafe_b64encode(json.dumps(o,ensure_ascii=False,separators=(",",":")).encode()).decode().rstrip("=")
+        return "vmess://"+b
+    if n["type"]=="ss":
+        auth=base64.urlsafe_b64encode((n["cipher"]+":"+n["password"]).encode()).decode().rstrip("=")
+        u=f"ss://{auth}@{n['server']}:{n['port']}"
+        if n.get("plugin"): u+="?plugin="+quote(n["plugin"],safe="=;:/")
+        return u+"#"+quote(n["name"],safe="")
+    q=dict(n.get("params") or {})
+    if not q:
+        q={"security":n.get("security","tls" if n.get("tls") else "none"),"type":n.get("network","tcp"),
+           "encryption":n.get("encryption","none")}
+        for k,v in (("sni",n.get("sni")),("host",n.get("host")),("path",n.get("path")),("flow",n.get("flow")),("fp",n.get("fingerprint"))):
+            if v: q[k]=v
+        ro=n.get("reality-opts") or {}
+        if ro.get("public-key"): q["pbk"]=ro["public-key"]
+        if ro.get("short-id"): q["sid"]=ro["short-id"]
+    query="&".join(quote(k,safe="")+"="+quote(str(v),safe="") for k,v in q.items())
+    if n["type"]=="trojan":
+        return f"trojan://{quote(n['password'],safe='')}@{n['server']}:{n['port']}"+("?"+query if query else "")+"#"+quote(n["name"],safe="")
+    return f"vless://{quote(n.get('uuid',''),safe='')}@{n['server']}:{n['port']}?{query}#"+quote(n["name"],safe="")
 
 def to_clash(n):
-    p = {"name": n["name"], "type": n["type"], "server": n["server"], "port": n["port"]}
-    if n["type"] == "vmess":
-        p.update({"uuid": n["uuid"], "alterId": n.get("alterId", 0), "cipher": n.get("cipher", "auto"),
-                  "tls": n.get("tls", False), "network": n.get("network", "tcp")})
-        if n.get("sni"): p["servername"] = n["sni"]
-    elif n["type"] == "vless":
-        p.update({"uuid": n["uuid"], "tls": n.get("tls", False), "network": n.get("network", "tcp")})
-        if n.get("flow"): p["flow"] = n["flow"]
-        if n.get("reality-opts"): p["reality-opts"] = n["reality-opts"]
-    elif n["type"] == "trojan":
-        p["password"] = n["password"]
+    t=n["type"]; net=n.get("network","tcp")
+    p={"name":n["name"],"type":t,"server":n["server"],"port":n["port"]}
+    if t in ("vmess","vless"): p["uuid"]=n.get("uuid","")
+    if t=="vmess": p.update({"alterId":n.get("alterId",0),"cipher":n.get("cipher","auto"),"tls":n.get("tls",False),"network":net})
+    elif t=="vless":
+        p.update({"tls":n.get("tls",False),"network":net,"encryption":n.get("encryption","none")})
+        if n.get("flow"): p["flow"]=n["flow"]
+        if n.get("security")=="reality" or n.get("reality-opts"):
+            ro=n.get("reality-opts") or {}; p["tls"]=True
+            p["reality-opts"]={"public-key":ro.get("public-key",""),"short-id":ro.get("short-id","")}
+    elif t=="trojan": p.update({"password":n.get("password",""),"network":net})
     else:
-        p.update({"cipher": n["cipher"], "password": n["password"]})
-    if n.get("sni"): p["servername"] = n["sni"]
-    if n.get("network") == "ws":
-        p["network"] = "ws"
-        p["ws-opts"] = {"path": n.get("path") or "/", "headers": {"Host": n.get("host") or n["server"]}}
+        p.update({"cipher":n.get("cipher",""),"password":n.get("password","")})
+        if n.get("plugin"): p["plugin"]=n["plugin"]
+        if n.get("plugin-opts"): p["plugin-opts"]=n["plugin-opts"]
+    if n.get("sni"): p["servername"]=n["sni"]
+    if n.get("fingerprint"): p["client-fingerprint"]=n["fingerprint"]
+    if net=="ws": p["ws-opts"]={"path":n.get("path") or "/","headers":{"Host":n.get("host") or n.get("sni") or n["server"]}}
+    elif net=="grpc": p["grpc-opts"]={"grpc-service-name":n.get("serviceName") or (n.get("params") or {}).get("serviceName","")}
+    elif net=="httpupgrade": p["http-upgrade-opts"]={"path":n.get("path") or "/","headers":{"Host":n.get("host") or n["server"]}}
     return p
 
+def main():
+    cfg=json.loads((ROOT/"config/sources.json").read_text(encoding="utf-8"))
+    byfp={}; stats=[]; errors=[]
+    for src in cfg.get("sources",[]):
+        if not src.get("enabled") or not src.get("url"): continue
+        try:
+            parsed=get_source_nodes(src)
+            for n in parsed: byfp.setdefault(fingerprint(n),n)
+            stats.append({"platform":src.get("platform","Other"),"source":src["name"],"nodes_parsed":len(parsed),"status":"ok" if parsed else "empty"})
+        except Exception as e:
+            errors.append({"source":src["name"],"error":str(e)[:240]})
+            stats.append({"platform":src.get("platform","Other"),"source":src["name"],"nodes_parsed":0,"status":"error"})
+    nodes=list(byfp.values())
+    if not nodes: raise SystemExit("No compatible nodes parsed; refusing empty publication.")
+    name_counts={}
+    for n in nodes:
+        base=re.sub(r"[\r\n]+"," ",n.get("name") or n["server"]).strip()[:100] or n["server"]
+        name_counts[base]=name_counts.get(base,0)+1
+        n["name"]=base if name_counts[base]==1 else f"{base} ({name_counts[base]})"
+    raw="\n".join(make_uri(n) for n in nodes)+"\n"
+    proxies=[to_clash(n) for n in nodes]
+    clash={"mixed-port":7890,"allow-lan":False,"mode":"rule","log-level":"warning","proxies":proxies,
+           "proxy-groups":[{"name":"AUTO","type":"select","proxies":[p["name"] for p in proxies]}],"rules":["MATCH,AUTO"]}
+    clash_text=yaml.safe_dump(clash,allow_unicode=True,sort_keys=False)
+    for line in raw.splitlines():
+        if line: parse_uri(line)
+    loaded=yaml.safe_load(clash_text)
+    if len(loaded.get("proxies",[]))!=len(nodes) or len({p["name"] for p in loaded["proxies"]})!=len(nodes):
+        raise RuntimeError("Clash YAML validation failed")
+    (OUT/"v2ray.txt").write_text(base64.b64encode(raw.encode()).decode()+"\n",encoding="utf-8")
+    (OUT/"v2ray-raw.txt").write_text(raw,encoding="utf-8")
+    (OUT/"clash.yaml").write_text(clash_text,encoding="utf-8")
+    summary={}
+    for s in stats:
+        x=summary.setdefault(s["platform"],{"sources":0,"nodes_parsed":0,"errors":0})
+        x["sources"]+=1; x["nodes_parsed"]+=s["nodes_parsed"]; x["errors"]+=int(s["status"]=="error")
+    report={"unique_nodes":len(nodes),"sources_configured":len(stats),"source_summary":summary,"sources":stats,"errors":errors,
+      "protocols":{k:sum(n["type"]==k for n in nodes) for k in sorted(SCHEMES)},
+      "generated_utc":datetime.now(timezone.utc).isoformat(),
+      "validation":{"v2ray_uri_roundtrip":True,"clash_yaml_parse":True,"unique_clash_names":True,"speed_test_performed":False}}
+    (OUT/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    (OUT/"index.html").write_text(f'<!doctype html><meta charset="utf-8"><title>My Proxy Subscription</title><h1>My Proxy Subscription</h1><p>Unique compatible nodes: {len(nodes)}</p><ul><li><a href="v2ray.txt">v2rayN Base64</a></li><li><a href="v2ray-raw.txt">Raw V2Ray links</a></li><li><a href="clash.yaml">Clash/Mihomo</a></li><li><a href="report.json">Report</a></li></ul>',encoding="utf-8")
+    print(json.dumps({"unique_nodes":len(nodes),"sources":stats,"errors":errors},ensure_ascii=False))
 
-if __name__ == "__main__":
-    main()
+if __name__=="__main__": main()
