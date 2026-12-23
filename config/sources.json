@@ -275,8 +275,8 @@
     },
     {
       "platform": "Telegram",
-      "name": "Free Proxy MTProto and V2Ray",
-      "url": "https://t.me/s/viproxys",
+      "name": "OneClick VPN",
+      "url": "https://t.me/s/oneclickvpnkeys",
       "format": "uri",
       "enabled": true
     },
@@ -296,8 +296,8 @@
     },
     {
       "platform": "Telegram",
-      "name": "ConFinngs",
-      "url": "https://t.me/s/ConFinngs",
+      "name": "MTPROXY daily V2Ray",
+      "url": "https://t.me/s/mtproxy_lists",
       "format": "uri",
       "enabled": true
     }
