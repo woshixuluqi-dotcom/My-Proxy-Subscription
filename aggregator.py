@@ -1,4 +1,4 @@
-import base64, hashlib, html, json, re, urllib.request
+import base64, hashlib, html, ipaddress, json, re, urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -131,6 +131,28 @@ def parse_payload(body, fmt="auto"):
         except Exception: pass
     return found
 
+def is_public_link(url):
+    try:
+        p=urlsplit(url)
+        if p.scheme not in ("http","https") or not p.hostname: return False
+        host=p.hostname.lower()
+        if host in {"localhost","metadata.google.internal"} or host.endswith((".local",".internal",".localhost")): return False
+        if any(host==x or host.endswith("."+x) for x in ("youtube.com","youtube-nocookie.com","youtu.be","google.com","google.de","facebook.com","instagram.com","tiktok.com","twitter.com","x.com","discord.com","discord.gg")): return False
+        try:
+            ip=ipaddress.ip_address(host)
+            if not ip.is_global: return False
+        except ValueError:
+            pass
+        return True
+    except Exception:
+        return False
+
+def normalize_public_link(url):
+    p=urlsplit(url)
+    if p.hostname and p.hostname.lower()=="t.me" and p.path and not p.path.startswith(("/s/","/+","/joinchat/")):
+        return p._replace(path="/s"+p.path).geturl()
+    return url
+
 def get_source_nodes(src):
     platform=src.get("platform","").lower()
     url=src["url"]
@@ -149,10 +171,9 @@ def get_source_nodes(src):
                         desc=json.loads('"'+match.group(1)+'"')
                         found=parse_payload(desc)
                         links=re.findall(r"https?://[^\s<>\x22\x27]+",desc)
-                        for link in links[:3]:
-                            link=html.unescape(link).rstrip(".,);]")
-                            allowed=("raw.githubusercontent.com","github.com/","t.me/","github.io/","gist.github.com","rentry.co","pastebin.com/raw","paste.ee","telegra.ph","drive.google.com","docs.google.com")
-                            if any(x in link for x in allowed):
+                        for link in links[:4]:
+                            link=normalize_public_link(html.unescape(link).rstrip(".,);]"))
+                            if is_public_link(link):
                                 try: found.extend(parse_payload(fetch(link,timeout=12)))
                                 except Exception: pass
                         if found: return found
@@ -161,10 +182,9 @@ def get_source_nodes(src):
         def extract_description(desc):
             found=parse_payload(desc)
             links=re.findall(r"https?://[^\s<>\x22\x27]+",desc)
-            for link in links[:3]:
-                link=html.unescape(link).rstrip(".,);]")
-                allowed=("raw.githubusercontent.com","github.com/","t.me/s/","github.io/","gist.github.com","rentry.co","pastebin.com/raw","paste.ee","telegra.ph","drive.google.com","docs.google.com")
-                if any(x in link for x in allowed) or any(x in link.lower() for x in ("v2ray","clash","subscription","proxy","nodes","config")):
+            for link in links[:4]:
+                link=normalize_public_link(html.unescape(link).rstrip(".,);]"))
+                if is_public_link(link):
                     try: found.extend(parse_payload(fetch(link,timeout=12)))
                     except Exception: pass
             return found
@@ -216,9 +236,8 @@ def get_source_nodes(src):
                 q=qs.get("q") or qs.get("url") or []
                 link=q[0] if q else ""
             if not link.startswith("http") or link in visited: continue
-            if not (any(x in link for x in ("raw.githubusercontent.com","github.com/","t.me/s/","github.io/","paste.ee","pastebin.com","rentry.co","telegra.ph","drive.google.com","docs.google.com")) or
-                    link.lower().endswith((".txt",".yaml",".yml",".sub",".conf")) or
-                    any(x in link.lower() for x in ("v2ray","clash","subscription","proxy","nodes","config"))): continue
+            link=normalize_public_link(link)
+            if not is_public_link(link): continue
             if "github.com/" in link and "/blob/" in link:
                 link=link.replace("https://github.com/","https://raw.githubusercontent.com/",1).replace("/blob/","/",1)
             visited.add(link)
