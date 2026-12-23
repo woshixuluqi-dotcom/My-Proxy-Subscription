@@ -1,0 +1,46 @@
+{
+  "sources": [
+    {
+      "platform": "GitHub",
+      "name": "735754647/Free-Nodes v2ray",
+      "url": "https://735754647.github.io/Free-Nodes/v2ray.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "Au1rxx/free-vpn-subscriptions v2ray",
+      "url": "https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "NodesRadar v2ray",
+      "url": "https://radarhub.top/v2ray.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "Google",
+      "name": "Discovery only - direct subscription URL pending verification",
+      "url": "",
+      "format": "base64",
+      "enabled": false
+    },
+    {
+      "platform": "YouTube",
+      "name": "Discovery only - real URL from video description pending verification",
+      "url": "",
+      "format": "base64",
+      "enabled": false
+    },
+    {
+      "platform": "Telegram",
+      "name": "Discovery only - public post subscription URL pending verification",
+      "url": "",
+      "format": "base64",
+      "enabled": false
+    }
+  ]
+}
