@@ -185,6 +185,12 @@ def fingerprint(n):
     raw=json.dumps(material,sort_keys=True,ensure_ascii=False,separators=(",",":"))
     return hashlib.sha256(raw.encode()).hexdigest()
 
+def uri_host(host):
+    host=str(host)
+    if ":" in host and not host.startswith("["):
+        return "["+host+"]"
+    return host
+
 def make_uri(n):
     if n["type"]=="vmess":
         o=dict(n.get("vmess") or {}); o["ps"]=n["name"]
@@ -192,7 +198,7 @@ def make_uri(n):
         return "vmess://"+b
     if n["type"]=="ss":
         auth=base64.urlsafe_b64encode((n["cipher"]+":"+n["password"]).encode()).decode().rstrip("=")
-        u=f"ss://{auth}@{n['server']}:{n['port']}"
+        u=f"ss://{auth}@{uri_host(n['server'])}:{n['port']}"
         if n.get("plugin"): u+="?plugin="+quote(n["plugin"],safe="=;:/")
         return u+"#"+quote(n["name"],safe="")
     q=dict(n.get("params") or {})
@@ -206,8 +212,8 @@ def make_uri(n):
         if ro.get("short-id"): q["sid"]=ro["short-id"]
     query="&".join(quote(k,safe="")+"="+quote(str(v),safe="") for k,v in q.items())
     if n["type"]=="trojan":
-        return f"trojan://{quote(n['password'],safe='')}@{n['server']}:{n['port']}"+("?"+query if query else "")+"#"+quote(n["name"],safe="")
-    return f"vless://{quote(n.get('uuid',''),safe='')}@{n['server']}:{n['port']}?{query}#"+quote(n["name"],safe="")
+        return f"trojan://{quote(n['password'],safe='')}@{uri_host(n['server'])}:{n['port']}"+("?"+query if query else "")+"#"+quote(n["name"],safe="")
+    return f"vless://{quote(n.get('uuid',''),safe='')}@{uri_host(n['server'])}:{n['port']}?{query}#"+quote(n["name"],safe="")
 
 def to_clash(n):
     t=n["type"]; net=n.get("network","tcp")
