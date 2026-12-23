@@ -93,8 +93,8 @@
     },
     {
       "platform": "Google",
-      "name": "Google-indexed JCNode channel",
-      "url": "https://t.me/s/jcnode",
+      "name": "Google-indexed GetAFreeNode channel",
+      "url": "https://t.me/s/GetAFreeNode",
       "format": "uri",
       "enabled": true
     },
