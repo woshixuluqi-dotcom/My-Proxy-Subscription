@@ -1,7 +1,7 @@
 import base64, hashlib, html, json, re, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import quote, unquote, urlsplit, parse_qsl
+from urllib.parse import quote, unquote, urlsplit, parse_qsl, parse_qs
 import yaml
 
 ROOT=Path(__file__).parent
@@ -112,12 +112,10 @@ def parse_clash(text):
         out.append(n)
     return out
 
-def get_source_nodes(src):
-    body=html.unescape(fetch(src["url"])).strip()
-    fmt=src.get("format","auto").lower()
+def parse_payload(body, fmt="auto"):
+    body=html.unescape(body).replace("\\/", "/").replace("\\u0026", "&")
     if fmt in ("base64","auto"): body=decode_b64(body)
-    if "proxies:" in body:
-        return parse_clash(body)
+    if "proxies:" in body: return parse_clash(body)
     found=[]
     for token in re.findall(r"(?i)(?:vmess|vless|ss|trojan)://[^\s<>\x22\x27]+",body):
         try:
@@ -125,6 +123,57 @@ def get_source_nodes(src):
             if n: found.append(n)
         except Exception: pass
     return found
+
+def get_source_nodes(src):
+    platform=src.get("platform","").lower()
+    url=src["url"]
+    if platform=="youtube":
+        try:
+            import yt_dlp
+        except ImportError as e:
+            raise RuntimeError("yt-dlp is required for YouTube description discovery") from e
+        opts={"quiet":True,"no_warnings":True,"skip_download":True,"extract_flat":"in_playlist"}
+        found=[]
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info=ydl.extract_info(url,download=False)
+            entries=info.get("entries") or [info]
+            for entry in entries[:5]:
+                video_url=entry.get("url") or entry.get("webpage_url")
+                if not video_url: continue
+                if not str(video_url).startswith("http"):
+                    video_url="https://www.youtube.com/watch?v="+str(video_url)
+                detail=ydl.extract_info(video_url,download=False)
+                desc=detail.get("description") or ""
+                found.extend(parse_payload(desc))
+                # Follow only public subscription-like links in descriptions.
+                links=re.findall(r"https?://[^\s<>\"']+",desc)
+                for link in links[:3]:
+                    link=html.unescape(link).rstrip(".,);]")
+                    if any(x in link for x in ("raw.githubusercontent.com","t.me/s/","github.io/")):
+                        try: found.extend(parse_payload(fetch(link)))
+                        except Exception: pass
+        return found
+    body=html.unescape(fetch(url))
+    if platform=="google":
+        found=parse_payload(body)
+        links=re.findall(r'href=["\']([^"\']+)["\']',body)
+        visited=set()
+        for link in links:
+            link=html.unescape(link)
+            if link.startswith("/url?"):
+                q=parse_qs(urlsplit(link).query).get("q",[])
+                link=q[0] if q else ""
+            elif "google.com/url?" in link:
+                q=parse_qs(urlsplit(link).query).get("q",[])
+                link=q[0] if q else ""
+            if not link.startswith("http") or link in visited: continue
+            if not any(x in link for x in ("raw.githubusercontent.com","t.me/s/","github.io/")): continue
+            visited.add(link)
+            try: found.extend(parse_payload(fetch(link)))
+            except Exception: pass
+            if len(visited)>=5: break
+        return found
+    return parse_payload(body,src.get("format","auto").lower())
 
 def fingerprint(n):
     if n["type"]=="vmess":
