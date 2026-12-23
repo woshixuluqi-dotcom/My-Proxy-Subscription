@@ -133,46 +133,49 @@ def get_source_nodes(src):
     platform=src.get("platform","").lower()
     url=src["url"]
     if platform=="youtube":
+        video_ids=parse_qs(urlsplit(url).query).get("v",[])
         query=url.split(":",1)[1] if ":" in url else url
         instances=["https://invidious.nerdvpn.de","https://yt.chocolatemoo53.com",
                    "https://invidious.tiekoetter.com","https://inv.nadeko.net"]
-        last_error="no reachable Invidious API instance"
+        last_error="no reachable public video metadata API"
+        def extract_description(desc):
+            found=parse_payload(desc)
+            links=re.findall(r"https?://[^\s<>\x22\x27]+",desc)
+            for link in links[:3]:
+                link=html.unescape(link).rstrip(".,);]")
+                allowed=("raw.githubusercontent.com","github.com/","t.me/s/","github.io/","gist.github.com","rentry.co","pastebin.com/raw")
+                if any(x in link for x in allowed):
+                    try: found.extend(parse_payload(fetch(link,timeout=12)))
+                    except Exception: pass
+            return found
         for base in instances:
             try:
+                if video_ids:
+                    detail=json.loads(fetch(base+"/api/v1/videos/"+video_ids[0],timeout=9))
+                    return extract_description(detail.get("description") or detail.get("descriptionHtml") or "")
                 search_url=base+"/api/v1/search?q="+quote(query,safe="")+"&type=video"
                 results=json.loads(fetch(search_url,timeout=9))
                 found=[]
                 videos=[x for x in results if x.get("type")=="video" and x.get("videoId")][:2]
                 for item in videos:
                     detail=json.loads(fetch(base+"/api/v1/videos/"+item["videoId"],timeout=9))
-                    desc=detail.get("description") or detail.get("descriptionHtml") or ""
-                    found.extend(parse_payload(desc))
-                    links=re.findall(r"https?://[^\s<>\"']+",desc)
-                    for link in links[:1]:
-                        link=html.unescape(link).rstrip(".,);]")
-                        if any(x in link for x in ("raw.githubusercontent.com","t.me/s/","github.io/")):
-                            try: found.extend(parse_payload(fetch(link)))
-                            except Exception: pass
+                    found.extend(extract_description(detail.get("description") or detail.get("descriptionHtml") or ""))
                 return found
             except Exception as e:
                 last_error=str(e)[:240]
-        # Fallback to the public Piped API when Invidious is blocked.
+        # Fallback to public Piped API.
         for base in ("https://pipedapi.kavin.rocks","https://pipedapi.leptons.xyz","https://pipedapi.nosebs.ru"):
             try:
+                if video_ids:
+                    detail=json.loads(fetch(base+"/streams/"+video_ids[0],timeout=9))
+                    return extract_description(detail.get("description") or "")
                 search=json.loads(fetch(base+"/search?q="+quote(query,safe="")+"&filter=videos",timeout=9))
                 found=[]
                 for item in (search.get("items") or [])[:2]:
                     vid=item.get("url","").split("v=",1)[-1].split("&",1)[0]
                     if not vid: continue
                     detail=json.loads(fetch(base+"/streams/"+vid,timeout=9))
-                    desc=detail.get("description") or ""
-                    found.extend(parse_payload(desc))
-                    links=re.findall(r"https?://[^\s<>\x22\x27]+",desc)
-                    for link in links[:1]:
-                        link=html.unescape(link).rstrip(".,);]")
-                        if any(x in link for x in ("raw.githubusercontent.com","t.me/s/","github.io/")):
-                            try: found.extend(parse_payload(fetch(link)))
-                            except Exception: pass
+                    found.extend(extract_description(detail.get("description") or ""))
                 return found
             except Exception as e:
                 last_error=str(e)[:240]
