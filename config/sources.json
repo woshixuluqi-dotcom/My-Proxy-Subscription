@@ -93,8 +93,8 @@
     },
     {
       "platform": "Google",
-      "name": "Google-indexed GetAFreeNode channel",
-      "url": "https://t.me/s/GetAFreeNode",
+      "name": "Google-indexed OpenVPN User",
+      "url": "https://t.me/s/openvpnuser",
       "format": "uri",
       "enabled": true
     },
