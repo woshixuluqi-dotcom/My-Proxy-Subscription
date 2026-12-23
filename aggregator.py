@@ -1,4 +1,5 @@
 import base64, hashlib, html, json, re, urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit, parse_qsl, parse_qs
@@ -139,7 +140,7 @@ def get_source_nodes(src):
         with yt_dlp.YoutubeDL(opts) as ydl:
             info=ydl.extract_info(url,download=False)
             entries=info.get("entries") or [info]
-            for entry in entries[:3]:
+            for entry in entries[:1]:
                 video_url=entry.get("url") or entry.get("webpage_url")
                 if not video_url: continue
                 if not str(video_url).startswith("http"):
@@ -149,7 +150,7 @@ def get_source_nodes(src):
                 found.extend(parse_payload(desc))
                 # Follow only public subscription-like links in descriptions.
                 links=re.findall(r"https?://[^\s<>\"']+",desc)
-                for link in links[:2]:
+                for link in links[:1]:
                     link=html.unescape(link).rstrip(".,);]")
                     if any(x in link for x in ("raw.githubusercontent.com","t.me/s/","github.io/")):
                         try: found.extend(parse_payload(fetch(link)))
@@ -173,7 +174,7 @@ def get_source_nodes(src):
             visited.add(link)
             try: found.extend(parse_payload(fetch(link)))
             except Exception: pass
-            if len(visited)>=3: break
+            if len(visited)>=2: break
         return found
     return parse_payload(body,src.get("format","auto").lower())
 
@@ -235,15 +236,22 @@ def to_clash(n):
 def main():
     cfg=json.loads((ROOT/"config/sources.json").read_text(encoding="utf-8"))
     byfp={}; stats=[]; errors=[]
-    for src in cfg.get("sources",[]):
-        if not src.get("enabled") or not src.get("url"): continue
-        try:
-            parsed=get_source_nodes(src)
+    enabled=[s for s in cfg.get("sources",[]) if s.get("enabled") and s.get("url")]
+    results={}
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        futures={pool.submit(get_source_nodes,src):i for i,src in enumerate(enabled)}
+        for future in as_completed(futures):
+            i=futures[future]; src=enabled[i]
+            try: results[i]=(get_source_nodes_result:=future.result(),None)
+            except Exception as e: results[i]=([],str(e)[:240])
+    for i,src in enumerate(enabled):
+        parsed,error=results.get(i,([], "source worker did not return"))
+        if error:
+            errors.append({"source":src["name"],"error":error})
+            stats.append({"platform":src.get("platform","Other"),"source":src["name"],"nodes_parsed":0,"status":"error"})
+        else:
             for n in parsed: byfp.setdefault(fingerprint(n),n)
             stats.append({"platform":src.get("platform","Other"),"source":src["name"],"nodes_parsed":len(parsed),"status":"ok" if parsed else "empty"})
-        except Exception as e:
-            errors.append({"source":src["name"],"error":str(e)[:240]})
-            stats.append({"platform":src.get("platform","Other"),"source":src["name"],"nodes_parsed":0,"status":"error"})
     nodes=list(byfp.values())
     if not nodes: raise SystemExit("No compatible nodes parsed; refusing empty publication.")
     name_counts={}
