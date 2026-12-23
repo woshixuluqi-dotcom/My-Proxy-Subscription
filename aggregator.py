@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import html
 import json
 import re
 import urllib.request
@@ -23,7 +24,7 @@ def fetch(url):
 
 
 def decode_source(src):
-    text = fetch(src["url"]).strip()
+    text = html.unescape(fetch(src["url"])).strip()
     if src.get("format") == "base64":
         compact = re.sub(r"\s+", "", text)
         try:
@@ -159,7 +160,9 @@ def make_uri(n):
 def to_clash(n):
     p = {"name": n["name"], "type": n["type"], "server": n["server"], "port": n["port"]}
     if n["type"] == "vmess":
-        p.update({"uuid": n["uuid"], "alterId": n.get("alterId", 0), "cipher": n.get("cipher", "auto")})
+        p.update({"uuid": n["uuid"], "alterId": n.get("alterId", 0), "cipher": n.get("cipher", "auto"),
+                  "tls": n.get("tls", False), "network": n.get("network", "tcp")})
+        if n.get("sni"): p["servername"] = n["sni"]
     elif n["type"] == "vless":
         p.update({"uuid": n["uuid"], "tls": n.get("tls", False), "network": n.get("network", "tcp")})
         if n.get("flow"): p["flow"] = n["flow"]
