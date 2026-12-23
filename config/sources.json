@@ -93,72 +93,72 @@
     },
     {
       "platform": "Google",
-      "name": "Google discovery query 1",
-      "url": "https://www.google.com/search?q=site%3Agithub.com%20proxy%20subscription%20v2ray%20raw&num=20&gbv=1&hl=en&gl=us",
-      "format": "google_search",
+      "name": "Google-indexed JCNode channel",
+      "url": "https://t.me/s/jcnode",
+      "format": "uri",
       "enabled": true
     },
     {
       "platform": "Google",
-      "name": "Google discovery query 2",
-      "url": "https://www.google.com/search?q=site%3Agithub.io%20v2ray%20subscription%20vmess%20vless&num=20&gbv=1&hl=en&gl=us",
-      "format": "google_search",
+      "name": "Google-indexed V2Nodes",
+      "url": "https://t.me/s/v2nodes",
+      "format": "uri",
       "enabled": true
     },
     {
       "platform": "Google",
-      "name": "Google discovery query 3",
-      "url": "https://www.google.com/search?q=site%3At.me%2Fs%20vless%20vmess%20trojan%20ss%20free%20config&num=20&gbv=1&hl=en&gl=us",
-      "format": "google_search",
+      "name": "Google-indexed V2Ray Free Config",
+      "url": "https://t.me/s/v2ray_free_conf",
+      "format": "uri",
       "enabled": true
     },
     {
       "platform": "Google",
-      "name": "Google discovery query 4",
-      "url": "https://www.google.com/search?q=public%20v2ray%20subscription%20url%20vmess%20vless%20github&num=20&gbv=1&hl=en&gl=us",
-      "format": "google_search",
+      "name": "Google-indexed VPN.fail",
+      "url": "https://t.me/s/vpnfail_v2ray",
+      "format": "uri",
       "enabled": true
     },
     {
       "platform": "Google",
-      "name": "Google discovery query 5",
-      "url": "https://www.google.com/search?q=free%20clash%20v2ray%20subscription%20base64%20nodes&num=20&gbv=1&hl=en&gl=us",
-      "format": "google_search",
+      "name": "Google-indexed Surfboard V2ray",
+      "url": "https://t.me/s/surfboardv2ray",
+      "format": "uri",
       "enabled": true
     },
     {
       "platform": "Google",
-      "name": "Google discovery query 6",
-      "url": "https://www.google.com/search?q=vless%20reality%20public%20config%20subscription&num=20&gbv=1&hl=en&gl=us",
-      "format": "google_search",
+      "name": "Google-indexed VmessProtocol",
+      "url": "https://t.me/s/VmessProtocol",
+      "format": "uri",
       "enabled": true
     },
     {
       "platform": "Google",
-      "name": "Google discovery query 7",
-      "url": "https://www.google.com/search?q=vmess%20vless%20trojan%20shadowsocks%20subscription%20list&num=20&gbv=1&hl=en&gl=us",
-      "format": "google_search",
+      "name": "Google-indexed V2Box configs",
+      "url": "https://t.me/s/vmessvlessconfigs",
+      "format": "uri",
       "enabled": true
     },
     {
       "platform": "Google",
-      "name": "Google discovery query 8",
-      "url": "https://www.google.com/search?q=free%20v2ray%20nodes%20subscription%20daily%20updated&num=20&gbv=1&hl=en&gl=us",
-      "format": "google_search",
+      "name": "Google-indexed allproconf",
+      "url": "https://t.me/s/allproconf",
+      "format": "uri",
       "enabled": true
     },
     {
       "platform": "Google",
-      "name": "Google discovery query 9",
-      "url": "https://www.google.com/search?q=clash%20yaml%20public%20subscription%20proxies%20vless&num=20&gbv=1&hl=en&gl=us",
-      "format": "google_search",
+      "name": "Google-indexed MTPROXY lists",
+      "url": "https://t.me/s/mtproxy_lists",
+      "format": "uri",
       "enabled": true
     },
     {
       "platform": "Google",
-      "name": "Google discovery query 10",
-      "url": "https://www.google.com/search?q=v2rayN%20public%20subscription%20raw%20github&num=20&gbv=1&hl=en&gl=us",
-      "format": "google_search",
+      "name": "Google-indexed Free-Nodes",
+      "url": "https://735754647.github.io/Free-Nodes/v2ray.txt",
+      "format": "base64",
       "enabled": true
     },
     {
