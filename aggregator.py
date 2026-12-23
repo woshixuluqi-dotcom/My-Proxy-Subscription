@@ -140,6 +140,24 @@ def get_source_nodes(src):
         instances=["https://invidious.nerdvpn.de","https://yt.chocolatemoo53.com",
                    "https://invidious.tiekoetter.com","https://inv.nadeko.net"]
         last_error="no reachable public video metadata API"
+        if video_ids:
+            for host in ("https://www.youtube.com/embed/","https://www.youtube-nocookie.com/embed/"):
+                try:
+                    page=fetch(host+video_ids[0],timeout=12)
+                    match=re.search(r'"shortDescription":"((?:\\.|[^"\\])*)"',page)
+                    if match:
+                        desc=json.loads('"'+match.group(1)+'"')
+                        found=parse_payload(desc)
+                        links=re.findall(r"https?://[^\s<>\x22\x27]+",desc)
+                        for link in links[:3]:
+                            link=html.unescape(link).rstrip(".,);]")
+                            allowed=("raw.githubusercontent.com","github.com/","t.me/","github.io/","gist.github.com","rentry.co","pastebin.com/raw","paste.ee","telegra.ph","drive.google.com","docs.google.com")
+                            if any(x in link for x in allowed):
+                                try: found.extend(parse_payload(fetch(link,timeout=12)))
+                                except Exception: pass
+                        if found: return found
+                except Exception as e:
+                    last_error=str(e)[:240]
         def extract_description(desc):
             found=parse_payload(desc)
             links=re.findall(r"https?://[^\s<>\x22\x27]+",desc)
