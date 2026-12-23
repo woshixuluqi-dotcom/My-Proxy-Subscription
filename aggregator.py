@@ -37,7 +37,7 @@ def parse_vmess(uri):
       "uuid":uid,"alterId":int(o.get("aid") or 0),"cipher":str(o.get("scy") or "auto"),
       "network":net,"tls":str(o.get("tls") or o.get("security") or "").lower()=="tls",
       "sni":str(o.get("sni") or o.get("servername") or ""),"host":str(o.get("host") or ""),
-      "path":str(o.get("path") or ""),"fingerprint":str(o.get("fp") or ""),"vmess":o}
+      "path":str(o.get("path") or ""),"fingerprint":str(o.get("fp") or ""),"insecure":bool(o.get("skip-cert-verify") or o.get("allowInsecure")),"vmess":o}
 
 def parse_uri(uri):
     uri=uri.strip().strip("'"+'"'+"<>),;]")
@@ -54,7 +54,7 @@ def parse_uri(uri):
     n={"type":scheme,"name":unquote(p.fragment) or p.hostname,"server":p.hostname.lower(),"port":int(p.port),
        "network":net,"security":sec,"tls":sec in ("tls","reality"),"sni":q.get("sni") or q.get("peer") or "",
        "host":q.get("host") or "","path":q.get("path") or "","flow":q.get("flow") or "",
-       "fingerprint":q.get("fp") or "","params":q}
+       "fingerprint":q.get("fp") or "","insecure":q.get("allowInsecure")=="1" or q.get("insecure")=="1","params":q}
     if scheme=="vless":
         n["uuid"]=unquote(p.username or ""); n["encryption"]=q.get("encryption","none")
         if not n["uuid"]: raise ValueError("VLESS missing UUID")
@@ -116,10 +116,10 @@ def get_source_nodes(src):
     body=html.unescape(fetch(src["url"])).strip()
     fmt=src.get("format","auto").lower()
     if fmt in ("base64","auto"): body=decode_b64(body)
-    if "proxies:" in body and (fmt=="clash" or body.lstrip().startswith(("{","---"))):
+    if "proxies:" in body:
         return parse_clash(body)
     found=[]
-    for token in re.findall(r"(?i)(?:vmess|vless|ss|trojan)://[^\s<>""']+",body):
+    for token in re.findall(r"(?i)(?:vmess|vless|ss|trojan)://[^\s<>\x22\x27]+",body):
         try:
             n=parse_uri(token)
             if n: found.append(n)
@@ -174,6 +174,7 @@ def to_clash(n):
         if n.get("plugin"): p["plugin"]=n["plugin"]
         if n.get("plugin-opts"): p["plugin-opts"]=n["plugin-opts"]
     if n.get("sni"): p["servername"]=n["sni"]
+    if n.get("insecure"): p["skip-cert-verify"]=True
     if n.get("fingerprint"): p["client-fingerprint"]=n["fingerprint"]
     if net=="ws": p["ws-opts"]={"path":n.get("path") or "/","headers":{"Host":n.get("host") or n.get("sni") or n["server"]}}
     elif net=="grpc": p["grpc-opts"]={"grpc-service-name":n.get("serviceName") or (n.get("params") or {}).get("serviceName","")}
