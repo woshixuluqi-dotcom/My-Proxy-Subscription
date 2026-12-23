@@ -42,7 +42,7 @@ def parse_vmess(uri):
       "uuid":uid,"alterId":int(o.get("aid") or 0),"cipher":str(o.get("scy") or "auto"),
       "network":net,"tls":str(o.get("tls") or o.get("security") or "").lower()=="tls",
       "sni":str(o.get("sni") or o.get("servername") or ""),"host":str(o.get("host") or ""),
-      "path":str(o.get("path") or ""),"fingerprint":str(o.get("fp") or ""),"insecure":bool(o.get("skip-cert-verify") or o.get("allowInsecure")),"vmess":o}
+      "path":str(o.get("path") or ""),"fingerprint":str(o.get("fp") or ""),"alpn":str(o.get("alpn") or ""),"insecure":bool(o.get("skip-cert-verify") or o.get("allowInsecure")),"vmess":o}
 
 def parse_uri(uri):
     uri=uri.strip().strip("'"+'"'+"<>),;]")
@@ -59,7 +59,7 @@ def parse_uri(uri):
     n={"type":scheme,"name":unquote(p.fragment) or p.hostname,"server":p.hostname.lower(),"port":int(p.port),
        "network":net,"security":sec,"tls":sec in ("tls","reality"),"sni":q.get("sni") or q.get("peer") or "",
        "host":q.get("host") or "","path":q.get("path") or "","flow":q.get("flow") or "",
-       "fingerprint":q.get("fp") or "","insecure":q.get("allowInsecure")=="1" or q.get("insecure")=="1","params":q}
+       "fingerprint":q.get("fp") or "","alpn":q.get("alpn") or "","insecure":q.get("allowInsecure")=="1" or q.get("insecure")=="1","params":q}
     if scheme=="vless":
         n["uuid"]=unquote(p.username or ""); n["encryption"]=q.get("encryption","none")
         if not n["uuid"]: raise ValueError("VLESS missing UUID")
@@ -91,7 +91,7 @@ def parse_clash(text):
         n={"type":t,"name":str(p.get("name") or p.get("server")),"server":str(p.get("server") or "").lower(),
            "port":int(p.get("port") or 0),"network":net,"tls":bool(p.get("tls") or p.get("servername") or p.get("reality-opts")),
            "sni":str(p.get("servername") or ""),"host":"","path":"","flow": "",
-           "fingerprint":str(p.get("client-fingerprint") or "")}
+           "fingerprint":str(p.get("client-fingerprint") or ""),"alpn":",".join(p.get("alpn") or []) if isinstance(p.get("alpn"),list) else str(p.get("alpn") or ""),"insecure":bool(p.get("skip-cert-verify"))}
         if not n["server"] or not n["port"]: continue
         if t in ("vmess","vless"): n["uuid"]=str(p.get("uuid") or "")
         if t=="vmess":
@@ -105,6 +105,7 @@ def parse_clash(text):
                 n["reality-opts"]={"public-key":ro.get("public-key",""),"short-id":ro.get("short-id","")}
                 n["params"].update({"pbk":ro.get("public-key",""),"sid":ro.get("short-id","")})
             if n["fingerprint"]: n["params"]["fp"]=n["fingerprint"]
+            if n["alpn"]: n["params"]["alpn"]=n["alpn"]
         elif t=="trojan": n["password"]=str(p.get("password") or "")
         else:
             n["cipher"]=str(p.get("cipher") or ""); n["password"]=str(p.get("password") or "")
@@ -256,6 +257,7 @@ def to_clash(n):
         if n.get("security")=="reality" or n.get("reality-opts"):
             ro=n.get("reality-opts") or {}; p["tls"]=True
             p["reality-opts"]={"public-key":ro.get("public-key",""),"short-id":ro.get("short-id","")}
+            if (n.get("params") or {}).get("spx"): p["reality-opts"]["spider-x"]=(n.get("params") or {})["spx"]
     elif t=="trojan": p.update({"password":n.get("password",""),"network":net})
     else:
         p.update({"cipher":n.get("cipher",""),"password":n.get("password","")})
@@ -264,6 +266,8 @@ def to_clash(n):
     if n.get("sni"): p["servername"]=n["sni"]
     if n.get("insecure"): p["skip-cert-verify"]=True
     if n.get("fingerprint"): p["client-fingerprint"]=n["fingerprint"]
+    alpn=n.get("alpn") or (n.get("params") or {}).get("alpn")
+    if alpn: p["alpn"]=[x.strip() for x in alpn.split(",") if x.strip()] if isinstance(alpn,str) else alpn
     if net=="ws": p["ws-opts"]={"path":n.get("path") or "/","headers":{"Host":n.get("host") or n.get("sni") or n["server"]}}
     elif net=="grpc": p["grpc-opts"]={"grpc-service-name":n.get("serviceName") or (n.get("params") or {}).get("serviceName","")}
     elif net=="httpupgrade": p["http-upgrade-opts"]={"path":n.get("path") or "/","headers":{"Host":n.get("host") or n["server"]}}
