@@ -1,39 +1,41 @@
 # My Proxy Subscription
 
-自动聚合公开分享的代理节点，按完整连接参数去重，输出 v2rayN 与 Clash/Mihomo 两种订阅，并通过 GitHub Actions 定时更新 GitHub Pages。
+自动收集公开发布的代理分享链接，按连接参数去重，并生成 v2rayN 与 Clash/Mihomo 两种订阅。项目不测速。
 
-> 免责声明：公开免费节点由第三方运营，可能随时失效或被监控。不要用于银行、邮箱、工作账号等敏感流量。发布到 Pages 的订阅是公开的，任何人都能读取。
+## 固定订阅地址
 
-## 订阅地址
+- v2rayN（Base64）：https://woshixuluqi-dotcom.github.io/My-Proxy-Subscription/v2ray.txt
+- Clash / Mihomo： https://woshixuluqi-dotcom.github.io/My-Proxy-Subscription/clash.yaml
+- 原始分享链接：https://woshixuluqi-dotcom.github.io/My-Proxy-Subscription/v2ray-raw.txt
+- 采集与校验报告：https://woshixuluqi-dotcom.github.io/My-Proxy-Subscription/report.json
 
-启用 GitHub Pages（Settings → Pages → Build and deployment → GitHub Actions）并成功运行一次 Actions 后：
+## 来源
 
-- v2rayN：https://woshixuluqi-dotcom.github.io/My-Proxy-Subscription/v2ray.txt
-- Clash/Mihomo：https://woshixuluqi-dotcom.github.io/My-Proxy-Subscription/clash.yaml
-- 采集报告：https://woshixuluqi-dotcom.github.io/My-Proxy-Subscription/report.json
+配置位于 `config/sources.json`。当前配置了 43 个采集入口：
 
-## 更新
+- GitHub：13 个直接订阅文件（包含一个上游仓库的多个分片）
+- Google：10 个搜索发现查询，自动跟进有限数量的公开结果页
+- YouTube：10 个 yt-dlp 搜索查询，读取公开视频描述中的节点与公开订阅链接
+- Telegram：10 个公开频道页面
 
-- 自动：每 6 小时。
-- 手动：Actions → Aggregate subscriptions → Run workflow。
-- 订阅客户端也可设置每 6 小时更新。
+“配置了来源”不等于每个入口每次都能贡献节点。Google/YouTube 搜索可能被限流，视频描述也可能没有公开节点链接；报告会分别记录成功、空结果和错误。只有实际解析出兼容节点的来源才算有效来源。不要把空结果伪装成有效来源。
 
-## 来源管理
+## 解析、兼容与校验
 
-编辑 config/sources.json。每项包含 platform、name、url、format、enabled。支持 base64（常见 v2rayN Base64 订阅）、uri（每行一个分享链接）。
+- 解析 VMess、VLESS、Shadowsocks、Trojan。
+- 解析 Base64 / 明文分享链接 / Telegram HTML / Clash YAML。
+- VLESS Reality 保留 `security=reality`、公钥、short-id、指纹、flow、SNI 等参数。
+- VMess 保留原始 JSON 字段；WS、gRPC、HTTPUpgrade 传输分别映射到 Clash 对应选项。
+- 只收录 VMess/VLESS/Trojan/SS 且传输方式属于 TCP、WS、gRPC、HTTPUpgrade 的共同子集。暂不收录 XHTTP、Hysteria、TUIC、AnyTLS 等无法保证两端共同兼容的类型。
+- 按完整连接参数去重，不按名称去重；输出时确保 Clash 节点名称唯一。
+- 发布前重新解析 V2Ray 分享链接、解析 Clash YAML，并检查节点数和名称唯一性。校验不通过时工作流失败，不发布新版本。
 
-当前先接入已能确认有直接订阅文件的公开来源。Google 搜索、YouTube 描述、Telegram 公开频道属于发现入口，不等于稳定订阅接口；必须逐个确认页面中确实存在可抓取的节点/订阅地址，才加入配置。不会把搜索页面或频道主页伪装成订阅源。后续可在该文件中逐步补齐每个平台 10 个经过验证的来源。
+## 自动更新
 
-## 去重规则
+- 每 6 小时自动运行。
+- 对 main 分支的代码或来源配置提交会自动运行。
+- 也可在 GitHub Actions → Aggregate subscriptions → Run workflow 手动运行。
 
-按协议和连接参数构造指纹（协议、主机、端口、用户/密码/UUID、加密方式、传输层、TLS/SNI、路径、Host、Flow 等），不按节点名称去重。相同连接参数只保留一份。
+## 安全提示
 
-## 兼容性
-
-目前输出面向 v2rayN 与 Clash/Mihomo 的共同协议子集：VMess、VLESS、Shadowsocks、Trojan。Hysteria、TUIC、AnyTLS 等不进入双客户端共同订阅，避免把不兼容节点混入 v2rayN。Clash 文件是完整配置，非单纯代理列表。
-
-## 注意
-
-- 此项目只做聚合和去重，不承诺节点速度、可用性或安全性。
-- Actions 托管在 GitHub 云端；它不能证明节点在中国大陆网络环境可用。
-- 仓库与 Pages 为公开状态，输出订阅中的服务器和凭据也会公开。不要添加私人订阅或带个人令牌的 URL。
+公开订阅文件包含节点地址和认证参数，仓库与 GitHub Pages 均为公开时，任何人都能读取。不要添加私人订阅或带个人令牌的 URL。免费节点由未知第三方运营，可能失效或观察经过节点的流量；不要用于银行、邮箱、工作账号等敏感活动。项目不进行测速，也不保证节点可用性、安全性或在特定网络环境下可连接。
