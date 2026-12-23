@@ -163,71 +163,71 @@
     },
     {
       "platform": "YouTube",
-      "name": "YouTube description search 1",
-      "url": "ytsearch5:free v2ray nodes subscription",
+      "name": "YouTube public video description 1",
+      "url": "https://www.youtube.com/watch?v=_2nsoI7ekF4",
       "format": "youtube_description",
       "enabled": true
     },
     {
       "platform": "YouTube",
-      "name": "YouTube description search 2",
-      "url": "ytsearch5:VLESS VMess free config daily",
+      "name": "YouTube public video description 2",
+      "url": "https://www.youtube.com/watch?v=Lu1F6x2FVYE",
       "format": "youtube_description",
       "enabled": true
     },
     {
       "platform": "YouTube",
-      "name": "YouTube description search 3",
-      "url": "ytsearch5:Clash Mihomo free proxy subscription",
+      "name": "YouTube public video description 3",
+      "url": "https://www.youtube.com/watch?v=7QqQ-0SzfSI",
       "format": "youtube_description",
       "enabled": true
     },
     {
       "platform": "YouTube",
-      "name": "YouTube description search 4",
-      "url": "ytsearch5:v2rayN free nodes config",
+      "name": "YouTube public video description 4",
+      "url": "https://www.youtube.com/watch?v=L7JyA8hxzog",
       "format": "youtube_description",
       "enabled": true
     },
     {
       "platform": "YouTube",
-      "name": "YouTube description search 5",
-      "url": "ytsearch5:VLESS Reality public nodes",
+      "name": "YouTube public video description 5",
+      "url": "https://www.youtube.com/watch?v=2B5yN09Wd_s",
       "format": "youtube_description",
       "enabled": true
     },
     {
       "platform": "YouTube",
-      "name": "YouTube description search 6",
-      "url": "ytsearch5:Shadowsocks Trojan free nodes",
+      "name": "YouTube public video description 6",
+      "url": "https://www.youtube.com/watch?v=CZ960TFytKY",
       "format": "youtube_description",
       "enabled": true
     },
     {
       "platform": "YouTube",
-      "name": "YouTube description search 7",
-      "url": "ytsearch5:free proxy nodes Telegram V2Ray",
+      "name": "YouTube public video description 7",
+      "url": "https://www.youtube.com/watch?v=L_-t69nIFW4",
       "format": "youtube_description",
       "enabled": true
     },
     {
       "platform": "YouTube",
-      "name": "YouTube description search 8",
-      "url": "ytsearch5:daily updated V2Ray subscription",
+      "name": "YouTube public video description 8",
+      "url": "https://www.youtube.com/watch?v=NU5CczTblO0",
       "format": "youtube_description",
       "enabled": true
     },
     {
       "platform": "YouTube",
-      "name": "YouTube description search 9",
-      "url": "ytsearch5:free Clash config nodes",
+      "name": "YouTube public video description 9",
+      "url": "https://www.youtube.com/watch?v=IfuRoLbOtII",
       "format": "youtube_description",
       "enabled": true
     },
     {
       "platform": "YouTube",
-      "name": "YouTube description search 10",
-      "url": "ytsearch5:VLESS VMess subscription links",
+      "name": "YouTube public video description 10",
+      "url": "https://www.youtube.com/watch?v=uT7MzejEg8k",
       "format": "youtube_description",
       "enabled": true
     },
