@@ -2,45 +2,304 @@
   "sources": [
     {
       "platform": "GitHub",
-      "name": "735754647/Free-Nodes v2ray",
-      "url": "https://735754647.github.io/Free-Nodes/v2ray.txt",
-      "format": "base64",
-      "enabled": true
-    },
-    {
-      "platform": "GitHub",
-      "name": "MatinGhanbari/v2ray-configs v2ray all",
+      "name": "MatinGhanbari all-subscription",
       "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
       "format": "base64",
       "enabled": true
     },
     {
       "platform": "GitHub",
-      "name": "funykaly/V2ray-Tester secure configs",
-      "url": "https://raw.githubusercontent.com/funykaly/V2ray-Tester/main/configs/all_secure.txt",
+      "name": "MatinGhanbari super-subscription",
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/super-sub.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "MatinGhanbari split sub1",
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/subs/sub1.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "MatinGhanbari split sub2",
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/subs/sub2.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "MatinGhanbari split sub3",
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/subs/sub3.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "MatinGhanbari split sub4",
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/subs/sub4.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "MatinGhanbari split sub5",
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/subs/sub5.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "MatinGhanbari split sub6",
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/subs/sub6.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "MatinGhanbari split sub7",
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/subs/sub7.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "guo0914 Free-Node",
+      "url": "https://raw.githubusercontent.com/guo0914/Free-Node/main/v2ray.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "haiwanai free-nodes",
+      "url": "https://raw.githubusercontent.com/haiwanai/free-nodes/main/sub.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "Au1rxx free-vpn-subscriptions",
+      "url": "https://raw.githubusercontent.com/Au1rxx/free-vpn-subscriptions/main/output/v2ray-base64.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "GitHub",
+      "name": "735754647 Free-Nodes Pages",
+      "url": "https://735754647.github.io/Free-Nodes/v2ray.txt",
+      "format": "base64",
+      "enabled": true
+    },
+    {
+      "platform": "Google",
+      "name": "Google discovery query 1",
+      "url": "https://www.google.com/search?q=site%3Agithub.com%20proxy%20subscription%20v2ray%20raw",
+      "format": "google_search",
+      "enabled": true
+    },
+    {
+      "platform": "Google",
+      "name": "Google discovery query 2",
+      "url": "https://www.google.com/search?q=site%3Agithub.io%20v2ray%20subscription%20vmess%20vless",
+      "format": "google_search",
+      "enabled": true
+    },
+    {
+      "platform": "Google",
+      "name": "Google discovery query 3",
+      "url": "https://www.google.com/search?q=site%3At.me%2Fs%20vless%20vmess%20trojan%20ss%20free%20config",
+      "format": "google_search",
+      "enabled": true
+    },
+    {
+      "platform": "Google",
+      "name": "Google discovery query 4",
+      "url": "https://www.google.com/search?q=public%20v2ray%20subscription%20url%20vmess%20vless%20github",
+      "format": "google_search",
+      "enabled": true
+    },
+    {
+      "platform": "Google",
+      "name": "Google discovery query 5",
+      "url": "https://www.google.com/search?q=free%20clash%20v2ray%20subscription%20base64%20nodes",
+      "format": "google_search",
+      "enabled": true
+    },
+    {
+      "platform": "Google",
+      "name": "Google discovery query 6",
+      "url": "https://www.google.com/search?q=vless%20reality%20public%20config%20subscription",
+      "format": "google_search",
+      "enabled": true
+    },
+    {
+      "platform": "Google",
+      "name": "Google discovery query 7",
+      "url": "https://www.google.com/search?q=vmess%20vless%20trojan%20shadowsocks%20subscription%20list",
+      "format": "google_search",
+      "enabled": true
+    },
+    {
+      "platform": "Google",
+      "name": "Google discovery query 8",
+      "url": "https://www.google.com/search?q=free%20v2ray%20nodes%20subscription%20daily%20updated",
+      "format": "google_search",
+      "enabled": true
+    },
+    {
+      "platform": "Google",
+      "name": "Google discovery query 9",
+      "url": "https://www.google.com/search?q=clash%20yaml%20public%20subscription%20proxies%20vless",
+      "format": "google_search",
+      "enabled": true
+    },
+    {
+      "platform": "Google",
+      "name": "Google discovery query 10",
+      "url": "https://www.google.com/search?q=v2rayN%20public%20subscription%20raw%20github",
+      "format": "google_search",
+      "enabled": true
+    },
+    {
+      "platform": "YouTube",
+      "name": "YouTube description search 1",
+      "url": "ytsearch5:free v2ray nodes subscription",
+      "format": "youtube_description",
+      "enabled": true
+    },
+    {
+      "platform": "YouTube",
+      "name": "YouTube description search 2",
+      "url": "ytsearch5:VLESS VMess free config daily",
+      "format": "youtube_description",
+      "enabled": true
+    },
+    {
+      "platform": "YouTube",
+      "name": "YouTube description search 3",
+      "url": "ytsearch5:Clash Mihomo free proxy subscription",
+      "format": "youtube_description",
+      "enabled": true
+    },
+    {
+      "platform": "YouTube",
+      "name": "YouTube description search 4",
+      "url": "ytsearch5:v2rayN free nodes config",
+      "format": "youtube_description",
+      "enabled": true
+    },
+    {
+      "platform": "YouTube",
+      "name": "YouTube description search 5",
+      "url": "ytsearch5:VLESS Reality public nodes",
+      "format": "youtube_description",
+      "enabled": true
+    },
+    {
+      "platform": "YouTube",
+      "name": "YouTube description search 6",
+      "url": "ytsearch5:Shadowsocks Trojan free nodes",
+      "format": "youtube_description",
+      "enabled": true
+    },
+    {
+      "platform": "YouTube",
+      "name": "YouTube description search 7",
+      "url": "ytsearch5:free proxy nodes Telegram V2Ray",
+      "format": "youtube_description",
+      "enabled": true
+    },
+    {
+      "platform": "YouTube",
+      "name": "YouTube description search 8",
+      "url": "ytsearch5:daily updated V2Ray subscription",
+      "format": "youtube_description",
+      "enabled": true
+    },
+    {
+      "platform": "YouTube",
+      "name": "YouTube description search 9",
+      "url": "ytsearch5:free Clash config nodes",
+      "format": "youtube_description",
+      "enabled": true
+    },
+    {
+      "platform": "YouTube",
+      "name": "YouTube description search 10",
+      "url": "ytsearch5:VLESS VMess subscription links",
+      "format": "youtube_description",
+      "enabled": true
+    },
+    {
+      "platform": "Telegram",
+      "name": "V2Nodes",
+      "url": "https://t.me/s/v2nodes",
       "format": "uri",
       "enabled": true
     },
     {
       "platform": "Telegram",
-      "name": "ShadowProxy66 public channel",
-      "url": "https://t.me/s/shadowproxy66",
+      "name": "V2Ray Free Config",
+      "url": "https://t.me/s/v2ray_free_conf",
       "format": "uri",
       "enabled": true
     },
     {
-      "platform": "Google",
-      "name": "Discovery only - no stable direct source endpoint",
-      "url": "",
+      "platform": "Telegram",
+      "name": "VPN.fail V2Ray",
+      "url": "https://t.me/s/vpnfail_v2ray",
       "format": "uri",
-      "enabled": false
+      "enabled": true
     },
     {
-      "platform": "YouTube",
-      "name": "Discovery only - direct description URLs not yet verified",
-      "url": "",
+      "platform": "Telegram",
+      "name": "Surfboard V2ray",
+      "url": "https://t.me/s/surfboardv2ray",
       "format": "uri",
-      "enabled": false
+      "enabled": true
+    },
+    {
+      "platform": "Telegram",
+      "name": "VmessProtocol",
+      "url": "https://t.me/s/VmessProtocol",
+      "format": "uri",
+      "enabled": true
+    },
+    {
+      "platform": "Telegram",
+      "name": "V2Ray V2Box Free Configs",
+      "url": "https://t.me/s/vmessvlessconfigs",
+      "format": "uri",
+      "enabled": true
+    },
+    {
+      "platform": "Telegram",
+      "name": "Free Proxy MTProto and V2Ray",
+      "url": "https://t.me/s/viproxys",
+      "format": "uri",
+      "enabled": true
+    },
+    {
+      "platform": "Telegram",
+      "name": "Proxy Configs allproconf",
+      "url": "https://t.me/s/allproconf",
+      "format": "uri",
+      "enabled": true
+    },
+    {
+      "platform": "Telegram",
+      "name": "OpenVPN User",
+      "url": "https://t.me/s/openvpnuser",
+      "format": "uri",
+      "enabled": true
+    },
+    {
+      "platform": "Telegram",
+      "name": "ConFinngs",
+      "url": "https://t.me/s/ConFinngs",
+      "format": "uri",
+      "enabled": true
     }
   ]
 }
