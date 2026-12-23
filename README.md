@@ -14,7 +14,7 @@
 配置位于 `config/sources.json`。当前配置了 43 个采集入口：
 
 - GitHub：13 个直接订阅文件（包含一个上游仓库的多个分片）
-- Google：10 个搜索发现查询，自动跟进有限数量的公开结果页
+- Google：10 个通过搜索发现的公开发布页（实际内容托管在 Telegram / GitHub 等上游站点；该分类记录发现渠道，不代表 Google 托管节点）
 - YouTube：10 个公开视频，通过公开 Invidious / Piped API 读取视频描述中的节点与公开订阅链接
 - Telegram：10 个公开频道页面
 
