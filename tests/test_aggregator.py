@@ -54,6 +54,17 @@ class ParserTests(unittest.TestCase):
         b=aggregator.parse_uri("vless://11111111-2222-4333-8444-555555555555@example.com:443?security=tls&type=tcp#two")
         self.assertEqual(aggregator.fingerprint(a),aggregator.fingerprint(b))
 
+    def test_vmess_generated_from_clash_source(self):
+        doc={"proxies":[{"name":"vmess-yaml","type":"vmess","server":"example.com","port":443,
+             "uuid":"11111111-2222-4333-8444-555555555555","alterId":0,"cipher":"auto",
+             "tls":True,"network":"ws","ws-opts":{"path":"/ws","headers":{"Host":"cdn.example.com"}}}]}
+        n=aggregator.parse_clash(yaml.safe_dump(doc))[0]
+        uri=aggregator.make_uri(n)
+        parsed=aggregator.parse_uri(uri)
+        self.assertEqual(parsed["server"],"example.com")
+        self.assertEqual(parsed["network"],"ws")
+        self.assertEqual(parsed["host"],"cdn.example.com")
+
     def test_ipv6_uri_is_bracketed_on_export(self):
         n={"type":"vless","name":"IPv6","server":"2001:db8::1","port":443,
            "uuid":"11111111-2222-4333-8444-555555555555","network":"tcp","security":"tls",
