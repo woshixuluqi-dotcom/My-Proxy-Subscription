@@ -19,7 +19,7 @@ def fetch(url):
 def decode_b64(s):
     lines=[line for line in s.splitlines() if not line.lstrip().startswith("#")]
     payload="".join(lines)
-    compact=re.sub(r"\\s+","",payload)+"="*(-len(re.sub(r"\\s+","",payload))%4)
+    compact=re.sub(r"\s+","",payload)+"="*(-len(re.sub(r"\s+","",payload))%4)
     for fn in (base64.b64decode,base64.urlsafe_b64decode):
         try:
             x=fn(compact).decode("utf-8")
