@@ -144,7 +144,7 @@ def get_source_nodes(src):
             for link in links[:3]:
                 link=html.unescape(link).rstrip(".,);]")
                 allowed=("raw.githubusercontent.com","github.com/","t.me/s/","github.io/","gist.github.com","rentry.co","pastebin.com/raw")
-                if any(x in link for x in allowed):
+                if any(x in link for x in allowed) or any(x in link.lower() for x in ("v2ray","clash","subscription","proxy","nodes","config")):
                     try: found.extend(parse_payload(fetch(link,timeout=12)))
                     except Exception: pass
             return found
@@ -196,7 +196,9 @@ def get_source_nodes(src):
                 q=qs.get("q") or qs.get("url") or []
                 link=q[0] if q else ""
             if not link.startswith("http") or link in visited: continue
-            if not any(x in link for x in ("raw.githubusercontent.com","github.com/","t.me/s/","github.io/")): continue
+            if not (any(x in link for x in ("raw.githubusercontent.com","github.com/","t.me/s/","github.io/")) or
+                    link.lower().endswith((".txt",".yaml",".yml",".sub",".conf")) or
+                    any(x in link.lower() for x in ("v2ray","clash","subscription","proxy","nodes","config"))): continue
             if "github.com/" in link and "/blob/" in link:
                 link=link.replace("https://github.com/","https://raw.githubusercontent.com/",1).replace("/blob/","/",1)
             visited.add(link)
