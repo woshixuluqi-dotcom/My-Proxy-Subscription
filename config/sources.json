@@ -94,70 +94,70 @@
     {
       "platform": "Google",
       "name": "Google discovery query 1",
-      "url": "https://www.google.com/search?q=site%3Agithub.com%20proxy%20subscription%20v2ray%20raw",
+      "url": "https://www.google.com/search?q=site%3Agithub.com%20proxy%20subscription%20v2ray%20raw&num=20&gbv=1&hl=en&gl=us",
       "format": "google_search",
       "enabled": true
     },
     {
       "platform": "Google",
       "name": "Google discovery query 2",
-      "url": "https://www.google.com/search?q=site%3Agithub.io%20v2ray%20subscription%20vmess%20vless",
+      "url": "https://www.google.com/search?q=site%3Agithub.io%20v2ray%20subscription%20vmess%20vless&num=20&gbv=1&hl=en&gl=us",
       "format": "google_search",
       "enabled": true
     },
     {
       "platform": "Google",
       "name": "Google discovery query 3",
-      "url": "https://www.google.com/search?q=site%3At.me%2Fs%20vless%20vmess%20trojan%20ss%20free%20config",
+      "url": "https://www.google.com/search?q=site%3At.me%2Fs%20vless%20vmess%20trojan%20ss%20free%20config&num=20&gbv=1&hl=en&gl=us",
       "format": "google_search",
       "enabled": true
     },
     {
       "platform": "Google",
       "name": "Google discovery query 4",
-      "url": "https://www.google.com/search?q=public%20v2ray%20subscription%20url%20vmess%20vless%20github",
+      "url": "https://www.google.com/search?q=public%20v2ray%20subscription%20url%20vmess%20vless%20github&num=20&gbv=1&hl=en&gl=us",
       "format": "google_search",
       "enabled": true
     },
     {
       "platform": "Google",
       "name": "Google discovery query 5",
-      "url": "https://www.google.com/search?q=free%20clash%20v2ray%20subscription%20base64%20nodes",
+      "url": "https://www.google.com/search?q=free%20clash%20v2ray%20subscription%20base64%20nodes&num=20&gbv=1&hl=en&gl=us",
       "format": "google_search",
       "enabled": true
     },
     {
       "platform": "Google",
       "name": "Google discovery query 6",
-      "url": "https://www.google.com/search?q=vless%20reality%20public%20config%20subscription",
+      "url": "https://www.google.com/search?q=vless%20reality%20public%20config%20subscription&num=20&gbv=1&hl=en&gl=us",
       "format": "google_search",
       "enabled": true
     },
     {
       "platform": "Google",
       "name": "Google discovery query 7",
-      "url": "https://www.google.com/search?q=vmess%20vless%20trojan%20shadowsocks%20subscription%20list",
+      "url": "https://www.google.com/search?q=vmess%20vless%20trojan%20shadowsocks%20subscription%20list&num=20&gbv=1&hl=en&gl=us",
       "format": "google_search",
       "enabled": true
     },
     {
       "platform": "Google",
       "name": "Google discovery query 8",
-      "url": "https://www.google.com/search?q=free%20v2ray%20nodes%20subscription%20daily%20updated",
+      "url": "https://www.google.com/search?q=free%20v2ray%20nodes%20subscription%20daily%20updated&num=20&gbv=1&hl=en&gl=us",
       "format": "google_search",
       "enabled": true
     },
     {
       "platform": "Google",
       "name": "Google discovery query 9",
-      "url": "https://www.google.com/search?q=clash%20yaml%20public%20subscription%20proxies%20vless",
+      "url": "https://www.google.com/search?q=clash%20yaml%20public%20subscription%20proxies%20vless&num=20&gbv=1&hl=en&gl=us",
       "format": "google_search",
       "enabled": true
     },
     {
       "platform": "Google",
       "name": "Google discovery query 10",
-      "url": "https://www.google.com/search?q=v2rayN%20public%20subscription%20raw%20github",
+      "url": "https://www.google.com/search?q=v2rayN%20public%20subscription%20raw%20github&num=20&gbv=1&hl=en&gl=us",
       "format": "google_search",
       "enabled": true
     },
