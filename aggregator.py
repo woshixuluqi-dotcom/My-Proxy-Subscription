@@ -13,7 +13,9 @@ NETWORKS={"tcp","ws","grpc","httpupgrade"}
 UA="Mozilla/5.0 (compatible; MyProxySubscription/2.0)"
 
 def fetch(url):
-    req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept":"text/html,text/plain,application/yaml,*/*"})
+    headers={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0","Accept":"text/html,text/plain,application/yaml,application/json,*/*","Accept-Language":"en-US,en;q=0.9"}
+    if "google.com/search" in url: headers["Cookie"]="CONSENT=YES+cb.20220419-08-p0.cs+FX+111"
+    req=urllib.request.Request(url,headers=headers)
     with urllib.request.urlopen(req,timeout=22) as r:
         return r.read().decode("utf-8","replace")
 
@@ -131,31 +133,30 @@ def get_source_nodes(src):
     platform=src.get("platform","").lower()
     url=src["url"]
     if platform=="youtube":
-        try:
-            import yt_dlp
-        except ImportError as e:
-            raise RuntimeError("yt-dlp is required for YouTube description discovery") from e
-        opts={"quiet":True,"no_warnings":True,"skip_download":True,"extract_flat":"in_playlist"}
-        found=[]
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info=ydl.extract_info(url,download=False)
-            entries=info.get("entries") or [info]
-            for entry in entries[:1]:
-                video_url=entry.get("url") or entry.get("webpage_url")
-                if not video_url: continue
-                if not str(video_url).startswith("http"):
-                    video_url="https://www.youtube.com/watch?v="+str(video_url)
-                detail=ydl.extract_info(video_url,download=False)
-                desc=detail.get("description") or ""
-                found.extend(parse_payload(desc))
-                # Follow only public subscription-like links in descriptions.
-                links=re.findall(r"https?://[^\s<>\"']+",desc)
-                for link in links[:1]:
-                    link=html.unescape(link).rstrip(".,);]")
-                    if any(x in link for x in ("raw.githubusercontent.com","t.me/s/","github.io/")):
-                        try: found.extend(parse_payload(fetch(link)))
-                        except Exception: pass
-        return found
+        query=url.split(":",1)[1] if ":" in url else url
+        instances=["https://invidious.nerdvpn.de","https://yt.chocolatemoo53.com",
+                   "https://invidious.tiekoetter.com","https://inv.nadeko.net"]
+        last_error="no reachable Invidious API instance"
+        for base in instances:
+            try:
+                search_url=base+"/api/v1/search?q="+quote(query,safe="")+"&type=video"
+                results=json.loads(fetch(search_url))
+                found=[]
+                videos=[x for x in results if x.get("type")=="video" and x.get("videoId")][:2]
+                for item in videos:
+                    detail=json.loads(fetch(base+"/api/v1/videos/"+item["videoId"]))
+                    desc=detail.get("description") or detail.get("descriptionHtml") or ""
+                    found.extend(parse_payload(desc))
+                    links=re.findall(r"https?://[^\s<>\"']+",desc)
+                    for link in links[:1]:
+                        link=html.unescape(link).rstrip(".,);]")
+                        if any(x in link for x in ("raw.githubusercontent.com","t.me/s/","github.io/")):
+                            try: found.extend(parse_payload(fetch(link)))
+                            except Exception: pass
+                return found
+            except Exception as e:
+                last_error=str(e)[:240]
+        raise RuntimeError("YouTube description discovery failed: "+last_error)
     body=html.unescape(fetch(url))
     if platform=="google":
         found=parse_payload(body)
