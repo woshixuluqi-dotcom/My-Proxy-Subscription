@@ -17,7 +17,9 @@ def fetch(url):
         return r.read().decode("utf-8","replace")
 
 def decode_b64(s):
-    compact=re.sub(r"\s+","",s)+"="*(-len(re.sub(r"\s+","",s))%4)
+    lines=[line for line in s.splitlines() if not line.lstrip().startswith("#")]
+    payload="".join(lines)
+    compact=re.sub(r"\\s+","",payload)+"="*(-len(re.sub(r"\\s+","",payload))%4)
     for fn in (base64.b64decode,base64.urlsafe_b64decode):
         try:
             x=fn(compact).decode("utf-8")
@@ -137,7 +139,7 @@ def get_source_nodes(src):
         with yt_dlp.YoutubeDL(opts) as ydl:
             info=ydl.extract_info(url,download=False)
             entries=info.get("entries") or [info]
-            for entry in entries[:5]:
+            for entry in entries[:3]:
                 video_url=entry.get("url") or entry.get("webpage_url")
                 if not video_url: continue
                 if not str(video_url).startswith("http"):
@@ -147,7 +149,7 @@ def get_source_nodes(src):
                 found.extend(parse_payload(desc))
                 # Follow only public subscription-like links in descriptions.
                 links=re.findall(r"https?://[^\s<>\"']+",desc)
-                for link in links[:3]:
+                for link in links[:2]:
                     link=html.unescape(link).rstrip(".,);]")
                     if any(x in link for x in ("raw.githubusercontent.com","t.me/s/","github.io/")):
                         try: found.extend(parse_payload(fetch(link)))
@@ -171,7 +173,7 @@ def get_source_nodes(src):
             visited.add(link)
             try: found.extend(parse_payload(fetch(link)))
             except Exception: pass
-            if len(visited)>=5: break
+            if len(visited)>=3: break
         return found
     return parse_payload(body,src.get("format","auto").lower())
 
