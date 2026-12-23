@@ -193,7 +193,9 @@ def get_source_nodes(src):
                 q=qs.get("q") or qs.get("url") or []
                 link=q[0] if q else ""
             if not link.startswith("http") or link in visited: continue
-            if not any(x in link for x in ("raw.githubusercontent.com","t.me/s/","github.io/")): continue
+            if not any(x in link for x in ("raw.githubusercontent.com","github.com/","t.me/s/","github.io/")): continue
+            if "github.com/" in link and "/blob/" in link:
+                link=link.replace("https://github.com/","https://raw.githubusercontent.com/",1).replace("/blob/","/",1)
             visited.add(link)
             try: found.extend(parse_payload(fetch(link)))
             except Exception: pass
