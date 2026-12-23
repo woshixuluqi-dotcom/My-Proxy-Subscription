@@ -156,6 +156,26 @@ def get_source_nodes(src):
                 return found
             except Exception as e:
                 last_error=str(e)[:240]
+        # Fallback to the public Piped API when Invidious is blocked.
+        for base in ("https://pipedapi.kavin.rocks","https://pipedapi.leptons.xyz","https://pipedapi.nosebs.ru"):
+            try:
+                search=json.loads(fetch(base+"/search?q="+quote(query,safe="")+"&filter=videos"))
+                found=[]
+                for item in (search.get("items") or [])[:2]:
+                    vid=item.get("url","").split("v=",1)[-1].split("&",1)[0]
+                    if not vid: continue
+                    detail=json.loads(fetch(base+"/streams/"+vid))
+                    desc=detail.get("description") or ""
+                    found.extend(parse_payload(desc))
+                    links=re.findall(r"https?://[^\\s<>\\x22\\x27]+",desc)
+                    for link in links[:1]:
+                        link=html.unescape(link).rstrip(".,);]")
+                        if any(x in link for x in ("raw.githubusercontent.com","t.me/s/","github.io/")):
+                            try: found.extend(parse_payload(fetch(link)))
+                            except Exception: pass
+                return found
+            except Exception as e:
+                last_error=str(e)[:240]
         raise RuntimeError("YouTube description discovery failed: "+last_error)
     body=html.unescape(fetch(url))
     if platform=="google":
@@ -165,7 +185,8 @@ def get_source_nodes(src):
         for link in links:
             link=html.unescape(link)
             if link.startswith("/url?"):
-                q=parse_qs(urlsplit(link).query).get("q",[])
+                qs=parse_qs(urlsplit(link).query)
+                q=qs.get("q") or qs.get("url") or []
                 link=q[0] if q else ""
             elif "google.com/url?" in link:
                 q=parse_qs(urlsplit(link).query).get("q",[])
