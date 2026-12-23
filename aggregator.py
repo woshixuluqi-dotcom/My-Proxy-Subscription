@@ -12,11 +12,11 @@ SCHEMES={"vmess","vless","ss","trojan"}
 NETWORKS={"tcp","ws","grpc","httpupgrade"}
 UA="Mozilla/5.0 (compatible; MyProxySubscription/2.0)"
 
-def fetch(url):
+def fetch(url, timeout=22):
     headers={"User-Agent":"Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0","Accept":"text/html,text/plain,application/yaml,application/json,*/*","Accept-Language":"en-US,en;q=0.9"}
     if "google.com/search" in url: headers["Cookie"]="CONSENT=YES+cb.20220419-08-p0.cs+FX+111"
     req=urllib.request.Request(url,headers=headers)
-    with urllib.request.urlopen(req,timeout=22) as r:
+    with urllib.request.urlopen(req,timeout=timeout) as r:
         return r.read().decode("utf-8","replace")
 
 def decode_b64(s):
@@ -140,11 +140,11 @@ def get_source_nodes(src):
         for base in instances:
             try:
                 search_url=base+"/api/v1/search?q="+quote(query,safe="")+"&type=video"
-                results=json.loads(fetch(search_url))
+                results=json.loads(fetch(search_url,timeout=9))
                 found=[]
                 videos=[x for x in results if x.get("type")=="video" and x.get("videoId")][:2]
                 for item in videos:
-                    detail=json.loads(fetch(base+"/api/v1/videos/"+item["videoId"]))
+                    detail=json.loads(fetch(base+"/api/v1/videos/"+item["videoId"],timeout=9))
                     desc=detail.get("description") or detail.get("descriptionHtml") or ""
                     found.extend(parse_payload(desc))
                     links=re.findall(r"https?://[^\s<>\"']+",desc)
@@ -159,12 +159,12 @@ def get_source_nodes(src):
         # Fallback to the public Piped API when Invidious is blocked.
         for base in ("https://pipedapi.kavin.rocks","https://pipedapi.leptons.xyz","https://pipedapi.nosebs.ru"):
             try:
-                search=json.loads(fetch(base+"/search?q="+quote(query,safe="")+"&filter=videos"))
+                search=json.loads(fetch(base+"/search?q="+quote(query,safe="")+"&filter=videos",timeout=9))
                 found=[]
                 for item in (search.get("items") or [])[:2]:
                     vid=item.get("url","").split("v=",1)[-1].split("&",1)[0]
                     if not vid: continue
-                    detail=json.loads(fetch(base+"/streams/"+vid))
+                    detail=json.loads(fetch(base+"/streams/"+vid,timeout=9))
                     desc=detail.get("description") or ""
                     found.extend(parse_payload(desc))
                     links=re.findall(r"https?://[^\s<>\x22\x27]+",desc)
@@ -177,7 +177,7 @@ def get_source_nodes(src):
             except Exception as e:
                 last_error=str(e)[:240]
         raise RuntimeError("YouTube description discovery failed: "+last_error)
-    body=html.unescape(fetch(url))
+    body=html.unescape(fetch(url,timeout=15 if platform=='google' else 22))
     if platform=="google":
         found=parse_payload(body)
         links=re.findall(r'href=["\']([^"\']+)["\']',body)
