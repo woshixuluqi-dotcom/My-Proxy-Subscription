@@ -167,7 +167,7 @@ def get_source_nodes(src):
                     detail=json.loads(fetch(base+"/streams/"+vid))
                     desc=detail.get("description") or ""
                     found.extend(parse_payload(desc))
-                    links=re.findall(r"https?://[^\\s<>\\x22\\x27]+",desc)
+                    links=re.findall(r"https?://[^\s<>\x22\x27]+",desc)
                     for link in links[:1]:
                         link=html.unescape(link).rstrip(".,);]")
                         if any(x in link for x in ("raw.githubusercontent.com","t.me/s/","github.io/")):
@@ -189,7 +189,8 @@ def get_source_nodes(src):
                 q=qs.get("q") or qs.get("url") or []
                 link=q[0] if q else ""
             elif "google.com/url?" in link:
-                q=parse_qs(urlsplit(link).query).get("q",[])
+                qs=parse_qs(urlsplit(link).query)
+                q=qs.get("q") or qs.get("url") or []
                 link=q[0] if q else ""
             if not link.startswith("http") or link in visited: continue
             if not any(x in link for x in ("raw.githubusercontent.com","t.me/s/","github.io/")): continue
