@@ -104,6 +104,7 @@ def parse_clash(text):
             if ro:
                 n["reality-opts"]={"public-key":ro.get("public-key",""),"short-id":ro.get("short-id","")}
                 n["params"].update({"pbk":ro.get("public-key",""),"sid":ro.get("short-id","")})
+                if ro.get("spider-x"): n["params"]["spx"]=ro["spider-x"]
             if n["fingerprint"]: n["params"]["fp"]=n["fingerprint"]
             if n["alpn"]: n["params"]["alpn"]=n["alpn"]
         elif t=="trojan": n["password"]=str(p.get("password") or "")
@@ -224,7 +225,16 @@ def uri_host(host):
 
 def make_uri(n):
     if n["type"]=="vmess":
-        o=dict(n.get("vmess") or {}); o["ps"]=n["name"]
+        o=dict(n.get("vmess") or {})
+        if not o:
+            o={"v":"2","ps":n["name"],"add":n["server"],"port":str(n["port"]),
+               "id":n.get("uuid",""),"aid":str(n.get("alterId",0)),"scy":n.get("cipher","auto"),
+               "net":n.get("network","tcp"),"type":"none","tls":"tls" if n.get("tls") else "",
+               "host":n.get("host",""),"path":n.get("path",""),"sni":n.get("sni","")}
+            if n.get("fingerprint"): o["fp"]=n["fingerprint"]
+            if n.get("alpn"): o["alpn"]=n["alpn"]
+            if n.get("insecure"): o["skip-cert-verify"]=True
+        o["ps"]=n["name"]
         b=base64.urlsafe_b64encode(json.dumps(o,ensure_ascii=False,separators=(",",":")).encode()).decode().rstrip("=")
         return "vmess://"+b
     if n["type"]=="ss":
