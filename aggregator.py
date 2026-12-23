@@ -143,7 +143,7 @@ def get_source_nodes(src):
             links=re.findall(r"https?://[^\s<>\x22\x27]+",desc)
             for link in links[:3]:
                 link=html.unescape(link).rstrip(".,);]")
-                allowed=("raw.githubusercontent.com","github.com/","t.me/s/","github.io/","gist.github.com","rentry.co","pastebin.com/raw")
+                allowed=("raw.githubusercontent.com","github.com/","t.me/s/","github.io/","gist.github.com","rentry.co","pastebin.com/raw","paste.ee","telegra.ph","drive.google.com","docs.google.com")
                 if any(x in link for x in allowed) or any(x in link.lower() for x in ("v2ray","clash","subscription","proxy","nodes","config")):
                     try: found.extend(parse_payload(fetch(link,timeout=12)))
                     except Exception: pass
@@ -196,7 +196,7 @@ def get_source_nodes(src):
                 q=qs.get("q") or qs.get("url") or []
                 link=q[0] if q else ""
             if not link.startswith("http") or link in visited: continue
-            if not (any(x in link for x in ("raw.githubusercontent.com","github.com/","t.me/s/","github.io/")) or
+            if not (any(x in link for x in ("raw.githubusercontent.com","github.com/","t.me/s/","github.io/","paste.ee","pastebin.com","rentry.co","telegra.ph","drive.google.com","docs.google.com")) or
                     link.lower().endswith((".txt",".yaml",".yml",".sub",".conf")) or
                     any(x in link.lower() for x in ("v2ray","clash","subscription","proxy","nodes","config"))): continue
             if "github.com/" in link and "/blob/" in link:
