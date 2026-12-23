@@ -9,37 +9,37 @@
     },
     {
       "platform": "GitHub",
-      "name": "Au1rxx/free-vpn-subscriptions v2ray",
-      "url": "https://github.com/Au1rxx/free-vpn-subscriptions/raw/main/output/v2ray-base64.txt",
+      "name": "MatinGhanbari/v2ray-configs v2ray all",
+      "url": "https://raw.githubusercontent.com/MatinGhanbari/v2ray-configs/main/subscriptions/v2ray/all_sub.txt",
       "format": "base64",
       "enabled": true
     },
     {
       "platform": "GitHub",
-      "name": "NodesRadar v2ray",
-      "url": "https://radarhub.top/v2ray.txt",
-      "format": "base64",
+      "name": "funykaly/V2ray-Tester secure configs",
+      "url": "https://raw.githubusercontent.com/funykaly/V2ray-Tester/main/configs/all_secure.txt",
+      "format": "uri",
+      "enabled": true
+    },
+    {
+      "platform": "Telegram",
+      "name": "ShadowProxy66 public channel",
+      "url": "https://t.me/s/shadowproxy66",
+      "format": "uri",
       "enabled": true
     },
     {
       "platform": "Google",
-      "name": "Discovery only - direct subscription URL pending verification",
+      "name": "Discovery only - no stable direct source endpoint",
       "url": "",
-      "format": "base64",
+      "format": "uri",
       "enabled": false
     },
     {
       "platform": "YouTube",
-      "name": "Discovery only - real URL from video description pending verification",
+      "name": "Discovery only - direct description URLs not yet verified",
       "url": "",
-      "format": "base64",
-      "enabled": false
-    },
-    {
-      "platform": "Telegram",
-      "name": "Discovery only - public post subscription URL pending verification",
-      "url": "",
-      "format": "base64",
+      "format": "uri",
       "enabled": false
     }
   ]
